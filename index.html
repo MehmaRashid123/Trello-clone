@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trello Simple</title>
+  <style>
+    body {
+      margin:0;
+      font-family: "Segoe UI", sans-serif;
+      background:#f4f7fb;
+    }
+    header {
+      background: linear-gradient(135deg, #6c5ce7, #341f97);
+      color:#fff; 
+      padding:18px;
+      text-align:center;
+      font-size:22px;
+      font-weight:600;
+      letter-spacing:1px;
+      box-shadow:0 3px 8px rgba(0,0,0,0.15);
+    }
+    .content {
+      display:flex;
+      height:100vh;
+    }
+    aside {
+      width:220px; 
+      background:#fff; 
+      padding:20px; 
+      border-right:1px solid #ddd;
+    }
+    aside ul {
+      list-style:none; 
+      padding:0;
+    }
+    aside li {
+      margin:14px 0;
+      cursor:pointer;
+      padding:12px 14px;
+      border-radius:10px;
+      transition:0.3s;
+      font-weight:500;
+      font-size:15px;
+    }
+    aside li:hover {
+      background: linear-gradient(135deg,#e0d9ff,#d0bfff);
+      color:#341f97;
+    }
+    main {
+      flex:1; 
+      padding:30px; 
+      overflow:auto;
+    }
+
+    /* Boards */
+    .board {
+      display:flex; 
+      gap:20px;
+      align-items:flex-start;
+    }
+    .list {
+      background: rgba(255,255,255,0.85); 
+      padding:14px; 
+      border-radius:14px;
+      min-width:250px; 
+      display:flex; 
+      flex-direction:column;
+      backdrop-filter: blur(8px);
+      box-shadow:0 4px 14px rgba(0,0,0,0.1);
+    }
+    .list h3 {
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center; 
+      margin:0 0 10px 0;
+      color:#341f97;
+      font-size:17px;
+    }
+    .cards {
+      flex:1; 
+      display:flex; 
+      flex-direction:column; 
+      gap:8px; 
+      margin:10px 0;
+    }
+    .card {
+      background:#fff; 
+      padding:10px 12px;
+      border-radius:10px; 
+      cursor:grab; 
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center;
+      box-shadow:0 2px 6px rgba(0,0,0,0.1);
+      transition:0.2s;
+      font-size:14px;
+    }
+    .card:hover {
+      transform: scale(1.02);
+      background:#f3f0ff;
+    }
+    .ghost {
+      opacity:0.5; 
+      border:2px dashed #999;
+    }
+    input, button {
+      padding:8px 10px; 
+      border:1px solid #ddd; 
+      border-radius:6px;
+      font-size:14px;
+    }
+    .add-card, .add-list {
+      display:flex; 
+      gap:8px; 
+      margin-top:8px;
+    }
+    .del-btn {
+      background:#e11d48; 
+      color:#fff; 
+      border:none; 
+      padding:3px 7px; 
+      border-radius:5px; 
+      cursor:pointer; 
+      font-size:12px;
+    }
+    button {
+      background: linear-gradient(135deg,#6c5ce7,#341f97);
+      color:#fff;
+      border:none;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover {
+      transform:scale(1.05);
+    }
+
+    /* Home */
+    #home .hero {
+      text-align:center;
+      background: linear-gradient(135deg,#6c5ce7,#341f97);
+      color:white;
+      padding:80px 20px;
+      border-radius:20px;
+      position:relative;
+      overflow:hidden;
+      box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    }
+    #home .hero h2 {
+      font-size:32px;
+      margin-bottom:12px;
+    }
+    #home .hero p {
+      font-size:16px;
+      opacity:0.9;
+    }
+    #home .hero::after {
+      content:"";
+      position:absolute;
+      bottom:-40px;
+      left:0;
+      width:100%;
+      height:80px;
+      background:white;
+      border-radius:50% 50% 0 0;
+    }
+    #home .features {
+      display:flex;
+      gap:25px;
+      margin-top:60px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    #home .features .card {
+      background:white;
+      padding:28px;
+      border-radius:16px;
+      width:230px;
+      box-shadow:0 5px 14px rgba(0,0,0,0.1);
+      text-align:center;
+      transition:0.3s;
+    }
+    #home .features .card h3 {
+      margin-bottom:10px;
+      color:#341f97;
+      font-size:18px;
+    }
+    #home .features .card:hover {
+      transform: translateY(-6px);
+      box-shadow:0 7px 18px rgba(0,0,0,0.15);
+    }
+
+    /* Templates */
+    .templates-grid {
+      display:flex;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+    .template-card {
+      background:white;
+      padding:25px;
+      border-radius:14px;
+      width:230px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      transition:0.3s;
+      cursor:pointer;
+      text-align:center;
+    }
+    .template-card:hover {
+      transform:translateY(-6px);
+      background: linear-gradient(135deg,#f3e8ff,#e9d5ff);
+    }
+    .template-card h3 {
+      margin:0 0 10px 0;
+      color:#341f97;
+    }
+  </style>
+</head>
+<body>
+  <!------------------------------------ HEADER ------------------------------------->
+  <header>
+    <h1>✨ My Trello Clone</h1>
+  </header>
+
+  <div class="content">
+    <!------------------------------------ Sidebar ------------------------------------>
+    <aside>
+      <ul>
+        <li onclick="showPage('home')">🏠 Home</li>
+        <li onclick="showPage('boards')">📋 Boards</li>
+        <li onclick="showPage('templates')">📑 Templates</li>
+      </ul>
+    </aside>
+
+    <!---------------------------------- Main Content ---------------------------------->
+    <main>
+      <!-- Home -->
+      <section id="home">
+        <div class="hero">
+          <h2>Welcome to My Trello ✨</h2>
+          <p>Organize your tasks in style with boards & cards.</p>
+        </div>
+        <div class="features">
+          <div class="card">
+            <h3>📋 Boards</h3>
+            <p>Create and manage custom boards easily.</p>
+          </div>
+          <div class="card">
+            <h3>📑 Templates</h3>
+            <p>Save time with pre-built templates.</p>
+          </div>
+          <div class="card">
+            <h3>🔀 Drag & Drop</h3>
+            <p>Move tasks smoothly between lists.</p>
+          </div>
+          <div class="card">
+            <h3>⚡ Fast & Simple</h3>
+            <p>Clean, lightweight & user-friendly design.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Boards -->
+      <section id="boards" style="display:none;">
+        <h2 style="color:#341f97; margin-bottom:15px;">My Boards</h2>
+        <div class="board" id="board">
+          <!-- Add New List -->
+          <div class="list">
+            <h3>Add List</h3>
+            <div class="add-list">
+              <input id="newList" type="text" placeholder="List title">
+              <button onclick="addList()">Add</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Templates -->
+      <section id="templates" style="display:none;">
+        <h2 style="color:#341f97; margin-bottom:15px;">Templates</h2>
+        <div class="templates-grid">
+          <div class="template-card" onclick="loadTemplate('Project Planning')">
+            <h3>Project Planning</h3>
+            <p>Plan milestones and tasks effectively.</p>
+          </div>
+          <div class="template-card" onclick="loadTemplate('Study Schedule')">
+            <h3>Study Schedule</h3>
+            <p>Organize subjects, assignments & exams.</p>
+          </div>
+          <div class="template-card" onclick="loadTemplate('Shopping List')">
+            <h3>Shopping List</h3>
+            <p>Keep track of groceries & household items.</p>
+          </div>
+          <div class="template-card" onclick="loadTemplate('Event Planning')">
+            <h3>Event Planning</h3>
+            <p>Plan parties, weddings or meetings easily.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE = "trello-simple";
+    let data = JSON.parse(localStorage.getItem(STORAGE)) || [
+      {title:"To Do", cards:["Sample Task 1","Sample Task 2"]},
+      {title:"In Progress", cards:["Sample Task 3"]},
+      {title:"Done", cards:["Sample Task 4"]}
+    ];
+    const board = document.getElementById("board");
+
+    function save(){ localStorage.setItem(STORAGE, JSON.stringify(data)); }
+
+    function render(){
+      [...board.querySelectorAll(".list:not(:last-child)")].forEach(el=>el.remove());
+      data.forEach((col,colIndex)=>{
+        const list=document.createElement("div");
+        list.className="list";
+        list.innerHTML=`
+          <h3>${col.title} <button class="del-btn" onclick="deleteList(${colIndex})">✕</button></h3>
+          <div class="cards"></div>
+        `;
+        const cardsEl=list.querySelector(".cards");
+
+        col.cards.forEach((text,cardIndex)=>{
+          const c=document.createElement("div");
+          c.className="card";
+          c.draggable=true;
+          c.innerHTML=`<span>${text}</span> <button class="del-btn" onclick="deleteCard(${colIndex},${cardIndex})">✕</button>`;
+          c.addEventListener("dragstart", e=>{
+            e.dataTransfer.setData("text", JSON.stringify({from:colIndex,i:cardIndex}));
+            setTimeout(()=>c.classList.add("ghost"),0);
+          });
+          c.addEventListener("dragend", ()=>c.classList.remove("ghost"));
+          cardsEl.appendChild(c);
+        });
+
+        cardsEl.addEventListener("dragover", e=>e.preventDefault());
+        cardsEl.addEventListener("drop", e=>{
+          e.preventDefault();
+          const {from,i}=JSON.parse(e.dataTransfer.getData("text"));
+          if(from===colIndex) return;
+          const [card]=data[from].cards.splice(i,1);
+          data[colIndex].cards.push(card);
+          save(); render();
+        });
+
+        const add=document.createElement("div");
+        add.className="add-card";
+        add.innerHTML=`<input type="text" placeholder="New card"><button>Add</button>`;
+        add.querySelector("button").onclick=()=>{
+          const val=add.querySelector("input").value.trim();
+          if(!val) return;
+          data[colIndex].cards.push(val);
+          save(); render();
+        };
+        list.appendChild(add);
+
+        board.insertBefore(list, board.lastElementChild);
+      });
+    }
+
+    function addList(){
+      const val=document.getElementById("newList").value.trim();
+      if(!val) return;
+      data.push({title:val,cards:[]});
+      document.getElementById("newList").value="";
+      save(); render();
+    }
+
+    function deleteList(index){
+      if(confirm("Delete this list and all its cards?")){
+        data.splice(index,1);
+        save(); render();
+      }
+    }
+
+    function deleteCard(colIndex, cardIndex){
+      data[colIndex].cards.splice(cardIndex,1);
+      save(); render();
+    }
+
+    // Page switch
+    function showPage(id){
+      document.querySelectorAll("main section").forEach(sec=>sec.style.display="none");
+      document.getElementById(id).style.display="block";
+    }
+
+    // Templates loader
+    function loadTemplate(name){
+      if(name==="Project Planning"){
+        data=[{title:"Backlog",cards:["Research","Design"]},{title:"In Progress",cards:["Development"]},{title:"Done",cards:[]}];
+      }
+      if(name==="Study Schedule"){
+        data=[{title:"Math",cards:["Algebra","Geometry"]},{title:"Science",cards:["Physics","Chemistry"]}];
+      }
+      if(name==="Shopping List"){
+        data=[{title:"Groceries",cards:["Milk","Bread","Eggs"]},{title:"Household",cards:["Soap","Detergent"]}];
+      }
+      if(name==="Event Planning"){
+        data=[{title:"Ideas",cards:["Theme","Guest list"]},{title:"In Progress",cards:["Book venue"]},{title:"Done",cards:["Invitations sent"]}];
+      }
+      save(); render(); showPage('boards');
+    }
+
+    render();
+  </script>
+</body>
+</html>
